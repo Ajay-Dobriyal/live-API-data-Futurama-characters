@@ -1,49 +1,69 @@
-# Real-Time RAG Assistant (Kafka + FAISS + GenAI)
-
-This project demonstrates a real-time RAG (Retrieval-Augmented Generation) pipeline:
-- Fetch live data from an API
-- Produce messages to Kafka (running in Docker)
-- Consume messages, create embeddings (Sentence-Transformers), store in FAISS
-- Query the FAISS index and generate answers using a local LLM (Ollama + Mistral)
-
-All tools used are free / open-source.
+<div align="center">
+  <h1>Futurama Live Data RAG</h1>
+  <p><strong>Turn a live character feed into a searchable, question-answering knowledge base.</strong></p>
+  <p>
+    <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white">
+    <img alt="Kafka" src="https://img.shields.io/badge/Apache%20Kafka-231F20?style=for-the-badge&logo=apachekafka&logoColor=white">
+    <img alt="FAISS" src="https://img.shields.io/badge/FAISS-2563EB?style=for-the-badge">
+    <img alt="Streamlit" src="https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white">
+  </p>
+</div>
 
 ---
+
+## Overview
+
+The producer fetches Futurama character data from a public API and publishes it to Kafka. The consumer embeds incoming text and stores the vectors in FAISS. A Streamlit app retrieves relevant context and sends questions to a local Ollama model.
+
+## Data pipeline
+
+```text
+Futurama API  ->  Producer  ->  Kafka  ->  Consumer and embeddings  ->  FAISS  ->  RAG assistant
+```
 
 ## Prerequisites
 
 - Python 3.10+
-- Docker & Docker Compose
-- Git (optional)
-- Ollama installed and a local model (see steps)
-- Enough disk space for models (~2–8GB depending on model)
+- Docker with Docker Compose
+- Ollama with the `mistral` model available locally
+- Enough disk space for the embedding and language models
 
----
+## Run locally
 
-## 1) Setup Python environment
+Install Python dependencies and start Kafka:
 
 ```bash
-cd real_time_rag_project
-python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-docker-compose up -d zookeeper
-docker-compose up -d kafka
-docker exec -it kafka kafka-topics.sh --create --topic my_topic --bootstrap-server kafka:9092
-docker exec -it kafka kafka-console-producer.sh --topic my_topic --bootstrap-server kafka:9092
-docker exec -it kafka kafka-console-consumer.sh --topic my_topic --from-beginning --bootstrap-server kafka:9092
-docker-compose up -d producer
-docker-compose up -d consumer
-python -m query.ask_rag
+python -m pip install -r requirements.txt
+docker compose -f docker/docker-compose.yaml up -d
+```
+
+Run the producer and consumer in separate terminals:
+
+```bash
+python producer/producer.py
+```
+
+```bash
+python consumer/consumer.py
+```
+
+After the consumer has populated the local index, start the assistant:
+
+```bash
 streamlit run app.py
+```
 
+The Ollama executable path is currently configured in `rag/rag_search.py`; update it for your machine before asking questions. The producer and consumer run continuously; stop them with `Ctrl+C`.
 
+## Repository map
 
-
-
-
-
-
+| Path | Role |
+| --- | --- |
+| `producer/` | Fetches character data and publishes messages |
+| `consumer/` | Embeds messages and persists the FAISS index |
+| `rag/` | Retrieval, index, and text store |
+| `query/` | Command-line question-answering entry point |
+| `docker/` | Kafka and ZooKeeper services |
 
 
 
