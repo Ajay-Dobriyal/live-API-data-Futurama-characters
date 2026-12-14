@@ -28,6 +28,29 @@ st.markdown(
         margin-bottom: 2rem;
         background: linear-gradient(135deg, rgba(33, 45, 80, .9), rgba(17, 26, 48, .82));
         box-shadow: 0 24px 70px rgba(0, 0, 0, .22);
+        animation: hero-enter .65s cubic-bezier(.2, .75, .25, 1) both;
+        position: relative;
+        overflow: hidden;
+    }
+    .hero::after {
+        background: radial-gradient(circle, rgba(156, 235, 217, .2), transparent 68%);
+        border-radius: 50%;
+        content: "";
+        height: 15rem;
+        position: absolute;
+        right: -6rem;
+        top: -8rem;
+        width: 15rem;
+        pointer-events: none;
+        animation: glow-drift 7s ease-in-out infinite alternate;
+    }
+    @keyframes hero-enter {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes glow-drift {
+        from { transform: translate(-8px, 8px) scale(.92); opacity: .65; }
+        to { transform: translate(10px, -6px) scale(1.08); opacity: 1; }
     }
     .eyebrow {
         color: #9cebd9;
@@ -59,8 +82,22 @@ st.markdown(
         font-weight: 700;
         min-height: 2.8rem;
         padding: 0 1.5rem;
+        transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+    [data-testid="stButton"] button:hover {
+        box-shadow: 0 10px 28px rgba(156, 235, 217, .2);
+        filter: brightness(1.05);
+        transform: translateY(-2px);
     }
     [data-testid="stAlert"] { border-radius: 14px; }
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: .01ms !important;
+            animation-iteration-count: 1 !important;
+            scroll-behavior: auto !important;
+            transition-duration: .01ms !important;
+        }
+    }
     </style>
     <div class="hero">
         <div class="eyebrow">Live character data · Retrieval augmented answers</div>
